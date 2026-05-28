@@ -2,7 +2,7 @@
   "name": "考公伴侣 - 你的专属备考助手",
   "short_name": "考公伴侣",
   "description": "周洪林专属 — 国考/选调/省考全程规划",
-  "start_url": "/",
+  "start_url": "/kaogong-app/",
   "display": "standalone",
   "background_color": "#0f172a",
   "theme_color": "#1e3a8a",
