@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="考公伴侣">
+<meta name="theme-color" content="#0f172a">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192x192.png">
+<title>考公伴侣</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--bg:#0f172a;--card:#1e293b;--primary:#3b82f6;--gold:#f59e0b;--green:#22c55e;--red:#ef4444;--text:#f1f5f9;--dim:#94a3b8;--border:#334155}
+body{font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Helvetica Neue',sans-serif;background:var(--bg);color:var(--text);padding:0 0 80px;min-height:100vh;overflow-x:hidden}
+.safe-top{padding-top:env(safe-area-inset-top,12px)}
+/* Header */
+.header{background:linear-gradient(135deg,#1e3a8a,#312e81);padding:20px 16px 24px;position:relative;overflow:hidden}
+.header::after{content:'';position:absolute;top:-40px;right:-40px;width:120px;height:120px;background:rgba(255,255,255,0.04);border-radius:50%}
+.header h1{font-size:22px;font-weight:700;letter-spacing:1px}
+.header p{font-size:13px;color:#bfdbfe;margin-top:2px}
+/* Tabs */
+.tabs{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--border);display:flex;padding:6px 0 env(safe-area-inset-bottom,6px);z-index:100}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;border:none;background:none;color:var(--dim);font-size:10px;cursor:pointer;transition:.2s;font-family:inherit}
+.tab.active{color:var(--primary)}
+.tab svg{width:24px;height:24px}
+.page{display:none;padding:16px;animation:fadeIn .25s}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+/* Cards */
+.card{background:var(--card);border-radius:14px;padding:16px;margin-bottom:12px;border:1px solid var(--border)}
+.card-title{font-size:14px;font-weight:600;color:var(--dim);margin-bottom:8px}
+.card-value{font-size:28px;font-weight:700}
+.row{display:flex;gap:10px}
+.row>.card{flex:1}
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600}
+.badge-gold{background:rgba(245,158,11,0.15);color:var(--gold)}
+.badge-green{background:rgba(34,197,94,0.15);color:var(--green)}
+.badge-red{background:rgba(239,68,68,0.15);color:var(--red)}
+.badge-blue{background:rgba(59,130,246,0.15);color:var(--primary)}
+/* Countdown */
+.countdown{display:flex;gap:10px;justify-content:center;margin:12px 0}
+.countdown-item{text-align:center;min-width:56px}
+.countdown-num{font-size:28px;font-weight:800;background:rgba(255,255,255,0.06);border-radius:10px;padding:8px 0;letter-spacing:2px}
+.countdown-label{font-size:11px;color:var(--dim);margin-top:4px}
+/* Progress */
+.progress{height:8px;background:rgba(255,255,255,0.08);border-radius:4px;overflow:hidden;margin-top:8px}
+.progress-bar{height:100%;border-radius:4px;transition:width .5s ease}
+/* Position cards */
+.pos-card{border-left:3px solid;padding:14px;margin-bottom:10px;border-radius:0 10px 10px 0;background:rgba(255,255,255,0.03)}
+.pos-card.chong{border-color:var(--red)}
+.pos-card.wen{border-color:var(--gold)}
+.pos-card.bao{border-color:var(--green)}
+.pos-name{font-size:15px;font-weight:600}
+.pos-dept{font-size:12px;color:var(--dim);margin:2px 0 6px}
+.pos-tags{display:flex;flex-wrap:wrap;gap:4px}
+.pos-tags span{font-size:10px;padding:2px 8px;border-radius:10px;background:rgba(255,255,255,0.06)}
+/* Study modules */
+.module{display:flex;align-items:center;padding:12px 0;border-bottom:1px solid rgba(255,255,255,0.05)}
+.module:last-child{border:none}
+.module-info{flex:1}
+.module-name{font-size:14px;font-weight:500}
+.module-desc{font-size:11px;color:var(--dim)}
+.module-status{font-size:12px;font-weight:600}
+/* Checkbox */
+.checkbox{width:22px;height:22px;border-radius:6px;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;margin-right:12px;flex-shrink:0;transition:.2s;cursor:pointer}
+.checkbox.done{border-color:var(--green);background:var(--green)}
+.checkbox.done::after{content:'✓';color:#fff;font-size:14px;font-weight:700}
+/* Tag selectors */
+.tag-group{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.tag{font-size:12px;padding:6px 14px;border-radius:16px;background:rgba(255,255,255,0.05);border:1px solid var(--border);cursor:pointer;transition:.2s;font-family:inherit;color:var(--text)}
+.tag.active{background:var(--primary);border-color:var(--primary)}
+/* Update btn */
+.btn{width:100%;padding:14px;border:none;border-radius:12px;font-size:15px;font-weight:600;cursor:pointer;transition:.2s;font-family:inherit}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-primary:active{transform:scale(.97)}
+.btn-gold{background:var(--gold);color:#1e293b}
+/* Stats grid */
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+</style>
+</head>
+<body>
+<div class="safe-top">
+<!-- HEADER -->
+<div class="header">
+  <h1>📚 考公伴侣</h1>
+  <p id="greeting">周洪林 · 全力以赴</p>
+</div>
+
+<!-- ====== 首页 ====== -->
+<div id="page-home" class="page active">
+  <div class="row">
+    <div class="card"><div class="card-title">🎯 目标分数</div><div class="card-value" style="color:var(--gold)">120-145</div><div style="font-size:12px;color:var(--dim);margin-top:2px">冲刺中央单位</div></div>
+    <div class="card"><div class="card-title">📊 备考天数</div><div class="card-value" id="total-days" style="color:var(--primary)">--</div><div style="font-size:12px;color:var(--dim);margin-top:2px">距国考还有</div></div>
+  </div>
+
+  <!-- Countdown -->
+  <div class="card">
+    <div class="card-title">⏳ 重要倒计时</div>
+    <div class="countdown" id="countdown-target">
+      <div class="countdown-item"><div class="countdown-num" id="cd-days">--</div><div class="countdown-label">天</div></div>
+      <div class="countdown-item"><div class="countdown-num" id="cd-hours">--</div><div class="countdown-label">时</div></div>
+      <div class="countdown-item"><div class="countdown-num" id="cd-mins">--</div><div class="countdown-label">分</div></div>
+      <div class="countdown-item"><div class="countdown-num" id="cd-secs">--</div><div class="countdown-label">秒</div></div>
+    </div>
+    <div style="text-align:center;font-size:12px;color:var(--dim);margin-top:4px">
+      <select id="exam-select" style="background:transparent;border:none;color:var(--dim);font-size:12px;text-align:center;font-family:inherit">
+        <option value="guokao">📖 2027国考 · 2026.11.28</option>
+        <option value="jiangsu">🏮 江苏名校优生 · 2026.10</option>
+        <option value="sichuan">🏔️ 四川选调 · 2026.12</option>
+        <option value="hunan">🌶️ 湖南选调 · 2026.12</option>
+        <option value="hubei">🏯 湖北选调 · 2027.01</option>
+        <option value="shengkao">🛡️ 省考联考 · 2027.03.15</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Profile summary -->
+  <div class="card">
+    <div class="card-title">👤 我的档案</div>
+    <div style="font-size:13px;line-height:1.8">
+      <span class="badge badge-gold">中共党员</span>
+      <span class="badge badge-blue">全日制硕士</span>
+      <span class="badge badge-blue">社会工作</span>
+      <span class="badge badge-green">2027届</span>
+      <span class="badge" style="background:rgba(139,92,246,0.15);color:#a78bfa">京东实习</span>
+    </div>
+    <div style="font-size:12px;color:var(--dim);margin-top:6px">📍 目标：四川 · 湖南 · 湖北 · 江浙沪</div>
+  </div>
+
+  <!-- Today's focus -->
+  <div class="card">
+    <div class="card-title">📋 今日待办</div>
+    <div id="today-todos"></div>
+  </div>
+</div>
+
+<!-- ====== 选岗 ====== -->
+<div id="page-positions" class="page">
+  <div style="font-size:13px;color:var(--dim);margin-bottom:12px">📌 基于2025年国考真实数据，岗位设置每年延续性强</div>
+
+  <div class="card"><div class="card-title" style="color:var(--red)">🏆 冲 — 中央核心平台</div>
+    <div class="pos-card chong">
+      <div class="pos-name">民政部 · 社会组织服务中心</div>
+      <div class="pos-dept">综合处室 / 业务处室 · 北京 · 招4人</div>
+      <div class="pos-tags"><span>社会学0303</span><span>中共党员</span><span>硕士及以上</span><span>不限基层</span></div>
+    </div>
+    <div class="pos-card chong">
+      <div class="pos-name">中央和国家机关工委 · 党校/老干部中心</div>
+      <div class="pos-dept">北京昌平/东城 · 招6人（3+3）</div>
+      <div class="pos-tags"><span>社会工作0352</span><span>中共党员</span><span>需专业测试</span></div>
+    </div>
+    <div class="pos-card chong">
+      <div class="pos-name">中央办公厅 · 老干部局</div>
+      <div class="pos-dept">北京 · 仅限硕士 · 招1人</div>
+      <div class="pos-tags"><span>社会学0303</span><span>中共党员</span><span>需专业测试</span></div>
+    </div>
+  </div>
+
+  <div class="card"><div class="card-title" style="color:var(--gold)">✅ 稳 — 专业匹配度最高</div>
+    <div class="pos-card wen">
+      <div class="pos-name">国家税务总局 · 四川各地税务局</div>
+      <div class="pos-dept">遂宁/达州/眉山/广安/资阳等地 · 共约33人</div>
+      <div class="pos-tags"><span>社会学类</span><span>应届</span><span>行政执法类</span><span>🔥机会最多</span></div>
+    </div>
+    <div class="pos-card wen">
+      <div class="pos-name">北京出入境边防检查总站</div>
+      <div class="pos-dept">北京 · 招4人 · 需体测</div>
+      <div class="pos-tags"><span>社会工作0352</span><span>限男性</span><span>有集体宿舍</span></div>
+    </div>
+    <div class="pos-card wen">
+      <div class="pos-name">成都铁路公安局</div>
+      <div class="pos-dept">四川省 · 招5人 · 需体测</div>
+      <div class="pos-tags"><span>社会学/社会工作</span><span>限男性</span><span>应届</span></div>
+    </div>
+  </div>
+
+  <div class="card"><div class="card-title" style="color:var(--green)">🛡️ 保 — 最后防线</div>
+    <div class="pos-card bao">
+      <div class="pos-name">各省定向选调生</div>
+      <div class="pos-dept">四川/湖南/湖北/江苏选调 · 11月-1月考试</div>
+      <div class="pos-tags"><span>不限专业</span><span>仅应届</span><span>中南大学可报</span><span>⭐重点</span></div>
+    </div>
+    <div class="pos-card bao">
+      <div class="pos-name">省考联考 · 基层治理/民政岗位</div>
+      <div class="pos-dept">次年3-4月 · 社会工作专业对口岗位多</div>
+      <div class="pos-tags"><span>招录人数最多</span><span>备选方案</span></div>
+    </div>
+  </div>
+
+  <div class="card" style="background:linear-gradient(135deg,rgba(59,130,246,0.1),rgba(139,92,246,0.1))">
+    <div class="card-title">🎯 目标分数设定</div>
+    <div class="stats-grid">
+      <div><span class="badge badge-red">冲</span><div style="font-size:18px;font-weight:700;margin-top:4px">135-145</div><div style="font-size:11px;color:var(--dim)">中央单位</div></div>
+      <div><span class="badge" style="background:rgba(245,158,11,0.15);color:var(--gold)">稳</span><div style="font-size:18px;font-weight:700;margin-top:4px">120-130</div><div style="font-size:11px;color:var(--dim)">国税/边检</div></div>
+      <div><span class="badge badge-green">保</span><div style="font-size:18px;font-weight:700;margin-top:4px">110-120</div><div style="font-size:11px;color:var(--dim)">选调/省考</div></div>
+      <div><span class="badge badge-blue">平均</span><div style="font-size:18px;font-weight:700;margin-top:4px">86:1</div><div style="font-size:11px;color:var(--dim)">2025国考报录比</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== 学习 ====== -->
+<div id="page-study" class="page">
+  <div class="card">
+    <div class="card-title">📖 行测五大模块</div>
+    <div id="modules-list"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📝 申论</div>
+    <div id="shenlun-list"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📅 阶段计划</div>
+    <div style="font-size:13px;line-height:2">
+      <div>🔵 <b>5-6月</b> 摸底诊断</div>
+      <div>🟢 <b>6-8月</b> 基础夯实（资料分析→判断推理→言语→数量）</div>
+      <div>🟡 <b>9-10月</b> 强化提升+选岗</div>
+      <div>🔴 <b>10-11月</b> 国考冲刺（每周2套模考）</div>
+      <div>🏔️ <b>11-1月</b> 各省选调考试</div>
+      <div>🛡️ <b>3-4月</b> 省考联考</div>
+    </div>
+  </div>
+
+  <button class="btn btn-primary" onclick="resetProgress()">🔄 重置学习进度</button>
+</div>
+
+<!-- ====== 我的 ====== -->
+<div id="page-profile" class="page">
+  <div class="card" style="text-align:center;padding:24px">
+    <div style="font-size:48px;margin-bottom:8px">👨‍🎓</div>
+    <div style="font-size:20px;font-weight:700">周洪林</div>
+    <div style="font-size:13px;color:var(--dim)">中南大学 · MSW · 2027届</div>
+    <div style="margin-top:10px;display:flex;justify-content:center;gap:6px;flex-wrap:wrap">
+      <span class="badge badge-gold">中共党员</span>
+      <span class="badge badge-blue">社会工作</span>
+      <span class="badge" style="background:rgba(139,92,246,0.15);color:#a78bfa">京东·流量运营</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🎯 目标地区</div>
+    <div class="tag-group">
+      <span class="tag active">四川</span>
+      <span class="tag active">湖南</span>
+      <span class="tag active">湖北</span>
+      <span class="tag active">江苏</span>
+      <span class="tag active">浙江</span>
+      <span class="tag active">上海</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📊 模考记录</div>
+    <div id="mock-records">
+      <div style="text-align:center;padding:16px;color:var(--dim);font-size:13px">还没有模考记录 📝<br>做完摸底卷后告诉我，我帮你录入</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">✨ 快速操作</div>
+    <button class="btn btn-gold" style="margin-bottom:8px" onclick="location.reload()">🔄 刷新数据</button>
+    <button class="btn btn-primary" onclick="if(confirm('确定清空所有本地数据？')){localStorage.clear();location.reload()}">🗑️ 重置所有数据</button>
+  </div>
+
+  <div style="text-align:center;padding:16px;font-size:11px;color:var(--dim)">
+    考公伴侣 v1.0 · 数据来源：kaogong-pro CLI · 专属定制版
+  </div>
+</div>
+
+</div><!-- end safe-top -->
+
+<!-- TABS -->
+<nav class="tabs">
+  <button class="tab active" data-page="home">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+    <span>首页</span>
+  </button>
+  <button class="tab" data-page="positions">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
+    <span>选岗</span>
+  </button>
+  <button class="tab" data-page="study">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+    <span>学习</span>
+  </button>
+  <button class="tab" data-page="profile">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+    <span>我的</span>
+  </button>
+</nav>
+
+<script>
+// ====== DATA ======
+const EXAMS = {
+  guokao:   {name:'2027国考', date:new Date('2026-11-28T09:00'), desc:'2027国考 · 2026.11.28'},
+  jiangsu:  {name:'江苏名校优生', date:new Date('2026-10-25T09:00'), desc:'江苏名校优生 · 2026.10'},
+  sichuan:  {name:'四川选调', date:new Date('2026-12-12T09:00'), desc:'四川选调 · 2026.12'},
+  hunan:    {name:'湖南选调', date:new Date('2026-12-20T09:00'), desc:'湖南选调 · 2026.12'},
+  hubei:    {name:'湖北选调', date:new Date('2027-01-10T09:00'), desc:'湖北选调 · 2027.01'},
+  shengkao: {name:'省考联考', date:new Date('2027-03-15T09:00'), desc:'省考联考 · 2027.03.15'},
+};
+
+const MODULES = [
+  {id:'zlfx', name:'📊 资料分析', desc:'速算技巧+增长率+比重', status:'未开始'},
+  {id:'pdtl', name:'🔍 判断推理', desc:'图形推理+逻辑判断+定义', status:'未开始'},
+  {id:'yanyu', name:'💬 言语理解', desc:'逻辑填空+片段阅读', status:'未开始'},
+  {id:'slgx', name:'🔢 数量关系', desc:'工程+行程+排列组合', status:'未开始'},
+  {id:'changshi', name:'🌍 常识判断', desc:'碎片化积累', status:'未开始'},
+];
+
+const SHENLUN = [
+  {id:'gk', name:'📋 归纳概括', desc:'提炼材料要点', status:'未开始'},
+  {id:'zhfx', name:'🔎 综合分析', desc:'评论+启示+解释', status:'未开始'},
+  {id:'dc', name:'✏️ 提出对策', desc:'问题-原因-对策', status:'未开始'},
+  {id:'gongwen', name:'📄 公文写作', desc:'讲话稿+报告+简报', status:'未开始'},
+  {id:'dzw', name:'📝 大作文', desc:'议论文结构+论证', status:'未开始'},
+];
+
+const TODOS = [
+  {id:'t1', text:'做一套国考行测真题（限时120分钟）', done:false},
+  {id:'t2', text:'做一套国考申论真题', done:false},
+  {id:'t3', text:'告诉我最想去的城市/单位类型', done:false},
+  {id:'t4', text:'行测摸底 → 发给我批改', done:false},
+];
+
+// ====== STATE ======
+let state = JSON.parse(localStorage.getItem('kg_state') || '{}');
+if (!state.modules) state.modules = {};
+if (!state.shenlun) state.shenlun = {};
+if (!state.todos) state.todos = TODOS.map(t => ({...t}));
+if (!state.mockScores) state.mockScores = [];
+
+function save(){localStorage.setItem('kg_state', JSON.stringify(state))}
+
+// ====== COUNTDOWN ======
+function updateCountdown(){
+  const key = document.getElementById('exam-select').value;
+  const exam = EXAMS[key];
+  if (!exam) return;
+  const now = new Date();
+  const diff = exam.date - now;
+  if (diff <= 0){
+    document.getElementById('cd-days').textContent = '00';
+    document.getElementById('cd-hours').textContent = '00';
+    document.getElementById('cd-mins').textContent = '00';
+    document.getElementById('cd-secs').textContent = '00';
+    return;
+  }
+  const d = Math.floor(diff/86400000);
+  const h = Math.floor((diff%86400000)/3600000);
+  const m = Math.floor((diff%3600000)/60000);
+  const s = Math.floor((diff%60000)/1000);
+  document.getElementById('cd-days').textContent = String(d).padStart(2,'0');
+  document.getElementById('cd-hours').textContent = String(h).padStart(2,'0');
+  document.getElementById('cd-mins').textContent = String(m).padStart(2,'0');
+  document.getElementById('cd-secs').textContent = String(s).padStart(2,'0');
+  document.getElementById('total-days').textContent = d;
+}
+setInterval(updateCountdown, 1000);
+
+// ====== TODAY'S TODOS ======
+function renderTodos(){
+  const el = document.getElementById('today-todos');
+  if (!el) return;
+  const undone = state.todos.filter(t => !t.done);
+  if (undone.length === 0){
+    el.innerHTML = '<div style="text-align:center;padding:10px;color:var(--green)">✅ 今日任务全部完成！</div>';
+    return;
+  }
+  el.innerHTML = undone.map(t => `
+    <div style="display:flex;align-items:center;padding:6px 0" onclick="toggleTodo('${t.id}')">
+      <div class="checkbox${t.done?' done':''}"></div>
+      <span style="font-size:13px">${t.text}</span>
+    </div>
+  `).join('');
+}
+
+function toggleTodo(id){
+  const t = state.todos.find(x => x.id === id);
+  if (t) { t.done = !t.done; save(); renderTodos(); }
+}
+
+// ====== STUDY MODULES ======
+function renderModules(){
+  const el = document.getElementById('modules-list');
+  if (!el) return;
+  el.innerHTML = MODULES.map(m => {
+    const s = state.modules[m.id] || '未开始';
+    const color = s === '已完成' ? 'var(--green)' : s === '进行中' ? 'var(--gold)' : 'var(--dim)';
+    return `<div class="module">
+      <div class="checkbox${s==='已完成'?' done':''}" onclick="toggleModule('${m.id}','${s}')"></div>
+      <div class="module-info">
+        <div class="module-name">${m.name}</div>
+        <div class="module-desc">${m.desc}</div>
+      </div>
+      <div class="module-status" style="color:${color}" onclick="cycleModule('${m.id}')">${s === '已完成' ? '✅' : s === '进行中' ? '⏳' : '○'} ${s}</div>
+    </div>`;
+  }).join('');
+}
+
+function cycleModule(id){
+  const cur = state.modules[id] || '未开始';
+  const next = cur === '未开始' ? '进行中' : cur === '进行中' ? '已完成' : '未开始';
+  state.modules[id] = next;
+  save();
+  renderModules();
+}
+
+function toggleModule(id, cur){
+  state.modules[id] = cur === '已完成' ? '未开始' : '已完成';
+  save();
+  renderModules();
+}
+
+function renderShenlun(){
+  const el = document.getElementById('shenlun-list');
+  if (!el) return;
+  el.innerHTML = SHENLUN.map(m => {
+    const s = state.shenlun[m.id] || '未开始';
+    return `<div class="module">
+      <div class="checkbox${s==='已完成'?' done':''}" onclick="toggleSL('${m.id}','${s}')"></div>
+      <div class="module-info">
+        <div class="module-name">${m.name}</div>
+        <div class="module-desc">${m.desc}</div>
+      </div>
+      <div class="module-status" style="color:${s==='已完成'?'var(--green)':s==='进行中'?'var(--gold)':'var(--dim)'}" onclick="cycleSL('${m.id}')">${s === '已完成' ? '✅' : s === '进行中' ? '⏳' : '○'} ${s}</div>
+    </div>`;
+  }).join('');
+}
+
+function cycleSL(id){
+  const cur = state.shenlun[id] || '未开始';
+  const next = cur === '未开始' ? '进行中' : cur === '进行中' ? '已完成' : '未开始';
+  state.shenlun[id] = next;
+  save(); renderShenlun();
+}
+
+function toggleSL(id, cur){
+  state.shenlun[id] = cur === '已完成' ? '未开始' : '已完成';
+  save(); renderShenlun();
+}
+
+function resetProgress(){
+  if (!confirm('确定重置所有学习进度？')) return;
+  state.modules = {};
+  state.shenlun = {};
+  save();
+  renderModules();
+  renderShenlun();
+}
+
+// ====== TAB NAV ======
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page-' + tab.dataset.page).classList.add('active');
+  });
+});
+
+// ====== COUNTDOWN SELECTOR ======
+document.getElementById('exam-select')?.addEventListener('change', updateCountdown);
+
+// ====== GREETING ======
+const h = new Date().getHours();
+const g = h < 6 ? '夜深了' : h < 9 ? '早上好' : h < 12 ? '上午好' : h < 14 ? '中午好' : h < 18 ? '下午好' : h < 22 ? '晚上好' : '夜深了';
+document.getElementById('greeting').textContent = `周洪林 · ${g}，加油💪`;
+
+// ====== INIT ======
+updateCountdown();
+renderTodos();
+renderModules();
+renderShenlun();
+</script>
+</body>
+</html>
